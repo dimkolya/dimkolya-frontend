@@ -1,6 +1,7 @@
 <script setup>
 import { RouterLink, RouterView } from 'vue-router'
 import { token } from './api.js'
+import GlassOptics from './GlassOptics.vue'
 
 const glintEnabled = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)')
 
@@ -17,6 +18,7 @@ function resetGlint(event) {
 </script>
 
 <template>
+  <GlassOptics />
   <header class="site-header">
     <div class="shell glass header-inner" @pointermove="moveGlint" @pointerleave="resetGlint">
       <RouterLink class="brand" to="/" aria-label="dimkolya — главная">
@@ -32,7 +34,7 @@ function resetGlint(event) {
     </div>
   </header>
   <RouterView />
-  <footer class="site-footer">
-    <div class="shell">© dimkolya</div>
+  <footer class="site-footer glass">
+    <div class="shell footer-inner">© dimkolya</div>
   </footer>
 </template>
