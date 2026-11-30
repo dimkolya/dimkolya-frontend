@@ -22,12 +22,12 @@ export function setToken(value) {
   }
 }
 
-export async function request(path, { body, token } = {}) {
+export async function request(path, { body, token, method = body ? 'POST' : 'GET' } = {}) {
   const headers = { Accept: 'application/json' }
   if (body) headers['Content-Type'] = 'application/json'
   if (token) headers.Authorization = 'Bearer ' + token
   const response = await fetch('/api/1' + path, {
-    method: body ? 'POST' : 'GET',
+    method,
     headers,
     body: body ? JSON.stringify(body) : undefined,
     cache: 'no-store',
@@ -37,5 +37,6 @@ export async function request(path, { body, token } = {}) {
     const detail = await response.json().catch(() => null)
     throw Object.assign(new Error(), { status: response.status, fieldErrors: detail?.fieldErrors })
   }
-  return response.json()
+  const content = await response.text()
+  return content ? JSON.parse(content) : null
 }

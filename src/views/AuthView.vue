@@ -1,7 +1,8 @@
 <script setup>
-import { computed, nextTick, onUnmounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { request, setToken } from '../api.js'
+import { loadMailStatus, mailStatus, passwordBytesError, passwordHint, passwordPattern } from '../accountMail.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -16,7 +17,6 @@ const form = ref(null)
 let sequence = 0
 
 const usernameHint = 'От 3 до 20 символов: латинские буквы, цифры и знак подчёркивания.'
-const passwordHint = 'От 8 до 64 символов, включая латинскую букву и цифру.'
 const fieldHints = { username: usernameHint, email: 'Проверьте адрес почты.', password: passwordHint }
 
 function resetFeedback() {
@@ -33,6 +33,7 @@ watch(() => route.name, () => {
   resetFeedback()
 })
 onUnmounted(() => { sequence++ })
+onMounted(loadMailStatus)
 
 function showFieldErrors(errors) {
   invalid.value = errors
@@ -42,8 +43,9 @@ function showFieldErrors(errors) {
 async function submit() {
   if (busy.value) return
   resetFeedback()
-  if (registering.value && new TextEncoder().encode(fields.password).length > 72) {
-    showFieldErrors({ password: 'Пароль превышает 72 байта. Сократите его или используйте больше латинских букв.' })
+  const passwordError = registering.value && passwordBytesError(fields.password)
+  if (passwordError) {
+    showFieldErrors({ password: passwordError })
     return
   }
 
@@ -64,7 +66,9 @@ async function submit() {
       await router.push({ name: 'login' })
       await nextTick()
       if (route.name !== 'login') return
-      notice.value = 'Аккаунт создан. Введите пароль, чтобы войти.'
+      notice.value = mailStatus.value === 'enabled'
+        ? 'Аккаунт создан. Введите пароль, чтобы войти. Проверьте почту для подтверждения адреса.'
+        : 'Аккаунт создан. Введите пароль, чтобы войти.'
       nextTick(() => form.value?.elements.password.focus())
       return
     }
@@ -116,7 +120,7 @@ async function submit() {
           <div class="secret">
             <input id="password" v-model="fields.password" name="password" :type="showPassword ? 'text' : 'password'"
               :autocomplete="registering ? 'new-password' : 'current-password'" required maxlength="64"
-              :minlength="registering ? 8 : undefined" :pattern="registering ? '(?=.*[a-zA-Z])(?=.*[0-9]).+' : undefined"
+              :minlength="registering ? 8 : undefined" :pattern="registering ? passwordPattern : undefined"
               :title="registering ? passwordHint : undefined" :disabled="busy" :aria-invalid="!!invalid.password"
               :aria-describedby="invalid.password || registering ? 'password-help' : undefined" @input="delete invalid.password">
             <button type="button" class="reveal" aria-controls="password" :disabled="busy" @click="showPassword = !showPassword">{{ showPassword ? 'Скрыть' : 'Показать' }}</button>
@@ -125,6 +129,9 @@ async function submit() {
         </div>
         <button type="submit" class="primary" :disabled="busy">{{ busy ? 'Подождите…' : registering ? 'Создать аккаунт' : 'Войти' }}</button>
       </form>
+      <p v-if="!registering && mailStatus === 'enabled'" class="mail-navigation">
+        <RouterLink to="/forgot-password">Забыли пароль?</RouterLink>
+      </p>
     </article>
   </main>
 </template>
