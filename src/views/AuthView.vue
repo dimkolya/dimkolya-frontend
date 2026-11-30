@@ -90,7 +90,7 @@ async function submit() {
 
 <template>
   <main class="account">
-    <article aria-labelledby="title">
+    <article class="glass account-panel" aria-labelledby="title">
       <h1 id="title">{{ registering ? 'Регистрация' : 'Вход' }}</h1>
       <p v-if="notice" class="message success" role="status">{{ notice }}</p>
       <p v-if="error" class="message error" role="alert">{{ error }}</p>

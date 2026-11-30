@@ -34,7 +34,7 @@ onUnmounted(() => { active = false })
 
 <template>
   <main class="account">
-    <article aria-labelledby="title">
+    <article class="glass account-panel" aria-labelledby="title">
       <h1 id="title">Профиль</h1>
       <p v-if="busy" role="status">Загружаем профиль…</p>
       <p v-if="error" class="message error" role="alert">{{ error }}</p>
