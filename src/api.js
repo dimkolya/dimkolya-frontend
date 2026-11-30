@@ -1,6 +1,8 @@
+import { ref } from 'vue'
+
 const storageKey = 'dimkolya.session'
 
-export function readToken() {
+function readToken() {
   try {
     return sessionStorage.getItem(storageKey) || ''
   } catch {
@@ -8,9 +10,12 @@ export function readToken() {
   }
 }
 
-export function writeToken(token) {
+export const token = ref(readToken())
+
+export function setToken(value) {
+  token.value = value
   try {
-    if (token) sessionStorage.setItem(storageKey, token)
+    if (value) sessionStorage.setItem(storageKey, value)
     else sessionStorage.removeItem(storageKey)
   } catch {
     // The current page still works when browser storage is unavailable.
