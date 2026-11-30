@@ -7,7 +7,6 @@ import { token } from './api.js'
   <header class="site-header">
     <div class="shell header-inner">
       <RouterLink class="brand" to="/" aria-label="dimkolya — главная">
-        <span class="bookmark" aria-hidden="true"></span>
         dimkolya
       </RouterLink>
       <nav aria-label="Основная навигация">
